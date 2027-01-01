@@ -45,12 +45,16 @@ def test_upload_sends_public_permanent_and_forwards_token():
         content=b"png",
         content_type="image/png",
         filename="avatar.png",
+        purpose="avatar",
     )
     assert uploaded.file_id == "f_" + "a" * 22
     assert seen["auth"] == "Bearer tok"
     assert 'name="visibility"' in seen["body"]
     assert "public" in seen["body"]
     assert 'name="ttl_seconds"' in seen["body"]
+    assert 'name="module"' in seen["body"]
+    assert "userinfo" in seen["body"]
+    assert 'name="purpose"' in seen["body"]
 
 
 def test_upload_rejects_old_file_service_without_permanent():
@@ -68,7 +72,9 @@ def test_upload_rejects_old_file_service_without_permanent():
         )
 
     with pytest.raises(FileServiceContractError):
-        client_with(handler).upload_image("tok", content=b"png", content_type="image/png", filename="a.png")
+        client_with(handler).upload_image(
+            "tok", content=b"png", content_type="image/png", filename="a.png", purpose="avatar"
+        )
 
 
 def test_fetch_404_is_not_found():

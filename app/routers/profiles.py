@@ -257,6 +257,7 @@ def _upload_image(
             content=content,
             content_type=content_type,
             filename=f"{kind}.{extension}",
+            purpose=kind,
         )
     except FileClientError as exc:
         raise _to_http_error(exc) from exc

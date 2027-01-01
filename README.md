@@ -19,7 +19,9 @@
 两条硬规则：
 
 1. **图片一律 `public` + 永久**。上传时 userinfo 强制 `visibility=public`、`ttl_seconds=0`，
-   并校验 file 返回 `permanent=true`；旧版 file 没有 `permanent` 字段时直接 502，不会降级。
+   并声明 `module=userinfo`、`purpose=avatar|banner`（升级后的 file 服务会在文件清单里显示
+   「哪个模块在用这个文件」；旧版 file 忽略未知表单字段，不影响兼容），
+   再校验 file 返回 `permanent=true`；旧版 file 没有 `permanent` 字段时直接 502，不会降级。
 2. **`public` 不是匿名**。读图仍要求有效 SSO access token + `files:read`；
    资料接口要求 `userinfo:read`，写入要求 `userinfo:write`。
    头像 / banner 的写接口额外要求 `files:write`。

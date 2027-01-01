@@ -23,7 +23,9 @@ class FakeFileService:
         self.fail_fetch = False
         self.health_ok = True
 
-    def upload_image(self, token: str, *, content: bytes, content_type: str, filename: str) -> UploadedFile:
+    def upload_image(
+        self, token: str, *, content: bytes, content_type: str, filename: str, purpose: str
+    ) -> UploadedFile:
         if self.fail_upload:
             raise FileClientError(503, "storage_unavailable", "fake storage down")
         file_id = "f_" + secrets.token_urlsafe(16)

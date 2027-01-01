@@ -13,7 +13,7 @@ from typing import Any
 
 import httpx
 
-from .constants import FILE_ID_RE
+from .constants import FILE_ID_RE, MODULE_NAME
 
 
 @dataclass(frozen=True)
@@ -81,13 +81,25 @@ class FileClient:
         content: bytes,
         content_type: str,
         filename: str,
+        purpose: str,
     ) -> UploadedFile:
+        """上传一张头像 / banner 图片。
+
+        表单里声明 ``module`` / ``purpose``，让用户在 file 的文件清单里能看到
+        「哪个模块在用这个文件」（module=userinfo，purpose=avatar|banner）；
+        旧版 file 会忽略未知表单字段，不影响兼容。
+        """
         try:
             response = self._client.post(
                 "/v1/files",
                 headers={"Authorization": f"Bearer {token}"},
                 files={"file": (filename, content, content_type)},
-                data={"visibility": "public", "ttl_seconds": "0"},
+                data={
+                    "visibility": "public",
+                    "ttl_seconds": "0",
+                    "module": MODULE_NAME,
+                    "purpose": purpose,
+                },
             )
         except httpx.HTTPError as exc:
             raise FileServiceUnavailable(f"连接文件服务失败：{type(exc).__name__}") from exc

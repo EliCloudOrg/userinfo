@@ -18,6 +18,10 @@ SCOPE_FILES_WRITE = "files:write"
 # 与 file 服务一致的 id 形状。
 FILE_ID_RE = re.compile(r"^f_[A-Za-z0-9_-]{22}$")
 
+# 传给 file 服务的引用模块名：与平台服务名一致，file 升级后会在文件清单里
+# 标识「哪个模块在用这个文件」。
+MODULE_NAME = "userinfo"
+
 ALLOWED_IMAGE_TYPES = ("image/jpeg", "image/png", "image/webp")
 IMAGE_EXTENSIONS = {
     "image/jpeg": "jpg",
