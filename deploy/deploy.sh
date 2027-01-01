@@ -16,7 +16,7 @@ set -euo pipefail
 # 本项目的部署形态：
 #   - DEPLOY_MODE=image：Actions 构建并推 ghcr.io/elicloudorg/userinfo:prod（+ sha-<short>）
 #   - 本脚本拉镜像、生成 compose、重建容器、等 healthy、自检 /healthz
-#   - 数据（SQLite）在 /home/docker-admin/elicloud/userinfo/data，容器内 /data
+#   - 数据（SQLite）在 /home/deploy/elicloud-userinfo/data，容器内 /data
 #   - 本机 Docker 是 snap 装的，看不到 /srv；所以只把 /home 下的路径交给 docker，
 #     /srv/userinfo/app.env 由 bash 自己读，再写到 /home/deploy/elicloud-userinfo/.env
 #
@@ -31,7 +31,7 @@ APP_ENV="${APP_DIR}/app.env"
 
 PROJECT_NAME="userinfo"
 PROJECT_DIR="/home/deploy/elicloud-userinfo"
-DATA_PARENT="/home/docker-admin/elicloud/userinfo"
+DATA_PARENT="/home/deploy/elicloud-userinfo"
 DATA_DIR="${DATA_PARENT}/data"
 COMPOSE_FILE="${PROJECT_DIR}/docker-compose.yml"
 HEALTH_TIMEOUT=180
@@ -141,7 +141,7 @@ fi
 echo "[deploy] docker pull ${IMAGE}"
 docker pull "${IMAGE}"
 
-# ---------- 3b) 数据目录：用一次性容器创建/校正（deploy 用户不可遍历 /home/docker-admin） ----------
+# ---------- 3b) 数据目录：用一次性容器创建/校正（data 属主须为 1002:1003，deploy 不可直接写） ----------
 echo "[deploy] 准备数据目录 ${DATA_DIR}"
 docker run --rm --user 0:0 \
   -v "${DATA_PARENT}:/parent" \
